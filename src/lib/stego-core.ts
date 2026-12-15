@@ -58,7 +58,7 @@ const CRC_TABLE = (() => {
 export function crc32(bytes: Uint8Array): number {
   let c = 0xffffffff; // nejvyssi mozny 32bit cislo v hex soustave
   for(let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
+  return (c ^ 0xffffffff) >>> 0; // prevod na klad. 32bit cislo
 }
 
 export function capacityBytes(width: number, height: number): number {
@@ -68,7 +68,7 @@ export function capacityBytes(width: number, height: number): number {
 export function utf8Encode(text: string): Uint8Array {
   const bin = encodeURIComponent(text).replace(/%([0-9A-F]{2})/g, (_, h: string) =>
     String.fromCharCode(parseInt(h, 16)),
-  );
+  ); // %c4%9B: 0 - 255
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
@@ -94,7 +94,7 @@ function readBytes(rgba: Uint8Array, byteOffset: number, count: number): Uint8Ar
   return out;
 }
 
-
+// jak moc se obrazek zmenil
 export function psnr(a: Uint8Array, b: Uint8Array): number {
   let sum = 0;
   let n = 0;
@@ -108,6 +108,7 @@ export function psnr(a: Uint8Array, b: Uint8Array): number {
   return mse === 0 ? Infinity : 10 * Math.log10((255 * 255) / mse);
 }
 
+// vybarvuje zmenene pixely cervene
 export function diffMap(a: Uint8Array, b: Uint8Array,): { pixels: Uint8Array; changedPct: number } {
   const out = new Uint8Array(a.length);
   let changed = 0;
